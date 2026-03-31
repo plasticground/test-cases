@@ -21,6 +21,9 @@ $echo = "<TABLE border=1 cellspacing=0 cellpadding=5 bordercolor='#ffffff' borde
 
 $max_id = @MYSQL_RESULT(@MYSQL_QUERY("SELECT MAX(`id`) as `max` FROM `base_contr_kurator`"), 0, "max");
 
+$filterProdName = getFilterByProdName();
+$showIndexOnLoad = null;
+
 $result = @MYSQL_QUERY("SELECT * FROM `base_contr_kurator` WHERE `visible_mainlist`='1' ORDER BY `id` ASC");
 if (!mysql_error() && @MYSQL_NUMROWS($result) > 0) {
 	$result_list = array(); while($row = mysql_fetch_array($result)) $result_list[] = $row;
@@ -89,7 +92,31 @@ if (!mysql_error() && @MYSQL_NUMROWS($result) > 0) {
 
 		}
 
+		if (!$showIndexOnLoad && $filterProdName && $val['name'] === $filterProdName) {
+			$showIndexOnLoad = $val['id'];
+		}
 	}
+
+	if (isCorrectIndex($showIndexOnLoad, $max_id)) {
+		showWhenLoaded($showIndexOnLoad, $echo_scrypt);
+	}
+}
+
+function isCorrectIndex($index, $max_id)
+{
+	return $index
+		&& (is_int($index) || (is_string($index) && ctype_digit($index)))
+		&& $index <= $max_id;
+}
+
+function getFilterByProdName()
+{
+	return "Markes";
+}
+
+function showWhenLoaded($index, &$echo_scrypt)
+{
+	$echo_scrypt .= "<script type='text/javascript'>document.addEventListener('DOMContentLoaded', function() { show(". $index .") });</script>";
 }
 
 $echo .= "</TABLE>";
